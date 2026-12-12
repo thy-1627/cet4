@@ -1,0 +1,26 @@
+# 四级六句本 · 云端题库
+# 格式：类型|题目|答案|备注　　以 # 开头的行会被忽略
+# 更新日期：2026-12-12　共 22 句（Day 1 + Day 2 + 会写词 10 个）
+
+翻译|中国有五千多年的历史。|China has a history of more than five thousand years.|五千=five thousand；China 是单数 → has
+翻译|现在越来越多的人喜欢中国茶。|Nowadays, more and more people like Chinese tea.|Chinese 永远大写
+扩句|Students use phones in class.|Many college students use their phones in class every day, so they cannot focus on the teacher.|加时间 every day + 结果 so
+扩句|Exercise is good for us.|We should do exercise for one hour every day, because it is good for our health.|加时长 + because 原因
+改错|She have two English book.|She has two English books.|三单 has；two 后面名词复数
+改错|I every day play basketball with my friend.|I play basketball with my friend every day.|时间状语放句末
+翻译|中国是一个有悠久历史的国家。|China is a country with a long history.|用 with 短语挂「有悠久历史的」
+翻译|她每天坐公交车上学。|She goes to school by bus every day.|三单 goes；by bus 不加冠词
+扩句|Reading is important.|Reading is important for us, because it can open our eyes and help us think.|加对象 for us + 原因
+扩句|Music makes me happy.|Music makes me happy every day, and it can also help me relax after class.|make sb + 形容词；加 and 分句
+改错|Because it was raining, so we stayed at home.|It was raining, so we stayed at home.|because 和 so 只能用一个
+改错|He have a lot of friend.|He has a lot of friends.|三单 has；a lot of 后复数
+单词|历史|history|
+单词|千|thousand|五千 five thousand，thousand 不加 s
+单词|国家|country|
+单词|重要的|important|
+单词|音乐|music|
+单词|快乐的|happy|
+单词|放松|relax|
+单词|因为|because|不能和 so 连用
+单词|下雨|rain|
+单词|公交车|bus|

@@ -122,6 +122,13 @@ code{background:#eef1f6;padding:1px 5px;border-radius:4px;font-size:13px}
 
   <section class="view" id="v-import">
     <div class="tip">
+      <b>云端题库</b>：点下面的按钮，从网站拉取最新句子。已背过的进度不会丢，只补新的。
+    </div>
+    <div class="row"><button class="btn-main" onclick="syncNow(false)">☁ 同步最新句子</button></div>
+    <div id="syncMsg" style="margin:10px 0 0;font-size:13.5px;color:#067647;line-height:1.5"></div>
+
+    <h2 class="sec">手动粘贴</h2>
+    <div class="tip">
       <b>每行一句</b>，用竖线 <code>|</code> 分隔：<br>
       <code>类型|题目|答案|备注</code><br>
       类型填：翻译 / 扩句 / 改错 / 单词。备注可省略。
@@ -428,6 +435,80 @@ function doImport() {
   toast("导入 " + added + " 句");
 }
 
+/* ============ 云端同步（cards.txt） ============ */
+var CARDS_URL = "cards.txt";
+
+function renderSyncInfo() {
+  var el = document.getElementById("syncMsg");
+  if (!el) return;
+  el.textContent = state.lastSync
+    ? ("上次同步 " + state.lastSync + "　题库共 " + state.cards.length + " 句")
+    : ("题库共 " + state.cards.length + " 句，还没同步过");
+}
+
+function parseCardsText(raw) {
+  var lines = String(raw).split(/\r?\n/);
+  var items = [], skipped = 0;
+  for (var i = 0; i < lines.length; i++) {
+    var line = String(lines[i]).replace(/^\uFEFF/, "").trim();
+    if (!line || line.charAt(0) === "#") continue;
+    var parts = line.split("|");
+    if (parts.length < 3) { skipped++; continue; }
+    var type = parts[0].trim() || "翻译";
+    var q = parts[1].trim();
+    var a = parts[2].trim();
+    var note = (parts[3] || "").trim();
+    if (!q || !a) { skipped++; continue; }
+    items.push({ type: type, q: q, a: a, note: note });
+  }
+  return { items: items, skipped: skipped };
+}
+
+function mergeCards(items) {
+  var added = 0;
+  for (var i = 0; i < items.length; i++) {
+    var it = items[i], dup = false;
+    for (var j = 0; j < state.cards.length; j++) {
+      if (state.cards[j].q === it.q && state.cards[j].a === it.a) { dup = true; break; }
+    }
+    if (dup) continue;
+    state.cards.push({
+      id: uid() + "s" + i, type: it.type, q: it.q, a: it.a, note: it.note,
+      created: ymd(), due: ymd(), step: 0, reps: 0, lapses: 0, seen: 0
+    });
+    added++;
+  }
+  return added;
+}
+
+function syncNow(silent) {
+  var el = document.getElementById("syncMsg");
+  if (el && !silent) el.textContent = "正在拉取…";
+  if (typeof fetch !== "function") {
+    if (el) el.textContent = "这个浏览器不支持同步，请用下面的手动粘贴。";
+    return;
+  }
+  fetch(CARDS_URL + "?v=" + Date.now(), { cache: "no-store" })
+    .then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.text();
+    })
+    .then(function (txt) {
+      var parsed = parseCardsText(txt);
+      var added = mergeCards(parsed.items);
+      var now = new Date();
+      state.lastSync = ymd() + " " + ("0" + now.getHours()).slice(-2) + ":" + ("0" + now.getMinutes()).slice(-2);
+      save();
+      if (added) { buildQueue(); renderBank(); renderLog(); renderChips(); }
+      if (el) el.textContent = "同步成功：新增 " + added + " 句，题库共 " + state.cards.length + " 句（" + state.lastSync + "）";
+      if (!silent && added) toast("新增 " + added + " 句");
+    })
+    .catch(function (e) {
+      if (el) el.textContent = "拉取失败（可能离线或 cards.txt 还没上传），继续用本地缓存。"
+        + (e && e.message ? "（" + e.message + "）" : "");
+    });
+}
+
 function fillSample() {
   document.getElementById("importBox").value =
     "翻译|我家离学校很近。|My home is close to the school.|close to\n" +
@@ -501,6 +582,8 @@ renderChips();
 renderBank();
 renderLog();
 updateHeader();
+renderSyncInfo();
+syncNow(true);
 </script>
 <script>
 if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
