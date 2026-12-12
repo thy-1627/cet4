@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f3d7a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>四级六句本</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+  background:#f5f6f8;color:#1c1f26;font-size:16px;line-height:1.6;padding-bottom:70px}
+header{background:#1f3d7a;color:#fff;padding:14px 16px 12px;position:sticky;top:0;z-index:10}
+header h1{margin:0;font-size:19px;font-weight:600;letter-spacing:.5px}
+header .sub{font-size:12.5px;opacity:.82;margin-top:3px}
+main{padding:14px 14px 20px;max-width:640px;margin:0 auto}
+.view{display:none}
+.view.on{display:block}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e3e6ec;
+  display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:9px 0 7px;font-size:11.5px;color:#8b93a3;
+  font-family:inherit;cursor:pointer}
+nav button .ic{display:block;font-size:19px;line-height:1.1}
+nav button.on{color:#1f3d7a;font-weight:600}
+.card{background:#fff;border-radius:14px;padding:18px;box-shadow:0 1px 3px rgba(16,24,40,.07);margin-bottom:12px}
+.badge{display:inline-block;font-size:11.5px;padding:2px 9px;border-radius:20px;
+  background:#eaf0fb;color:#1f3d7a;font-weight:600;margin-bottom:10px}
+.q{font-size:19px;font-weight:500;line-height:1.65;word-break:break-word}
+.q.cn{font-size:18px}
+.a{margin-top:14px;padding-top:14px;border-top:1px dashed #dfe3ea;font-size:18px;
+  color:#0f5132;line-height:1.65;word-break:break-word}
+.note{margin-top:10px;font-size:13px;color:#6b7280;background:#fafbfc;border-left:3px solid #d5dbe6;
+  padding:8px 10px;border-radius:0 6px 6px 0}
+.hint{color:#98a1b0;font-size:14px;text-align:center;padding:26px 0}
+.row{display:flex;gap:10px;margin-top:14px}
+.row button{flex:1;border:0;border-radius:11px;padding:13px 0;font-size:16px;font-family:inherit;
+  font-weight:600;cursor:pointer}
+.btn-bad{background:#fdecec;color:#b42318}
+.btn-good{background:#e7f6ee;color:#067647}
+.btn-main{background:#1f3d7a;color:#fff}
+.btn-ghost{background:#eef1f6;color:#3c4453}
+.progress{height:5px;background:#e3e7ef;border-radius:4px;overflow:hidden;margin-bottom:12px}
+.progress i{display:block;height:100%;background:#1f3d7a;border-radius:4px;transition:width .25s}
+.stat{display:flex;gap:8px;margin-bottom:12px}
+.stat div{flex:1;background:#fff;border-radius:12px;padding:11px 8px;text-align:center;
+  box-shadow:0 1px 3px rgba(16,24,40,.06)}
+.stat b{display:block;font-size:21px;color:#1f3d7a;line-height:1.3}
+.stat span{font-size:11.5px;color:#8b93a3}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1px solid #d8dee9;background:#fff;border-radius:20px;padding:5px 13px;font-size:13px;
+  color:#4b5563;font-family:inherit;cursor:pointer}
+.chip.on{background:#1f3d7a;border-color:#1f3d7a;color:#fff}
+input[type=search],textarea{width:100%;border:1px solid #d8dee9;border-radius:10px;padding:11px 12px;
+  font-size:15px;font-family:inherit;background:#fff;color:#1c1f26}
+textarea{min-height:170px;line-height:1.5;resize:vertical}
+.item{background:#fff;border-radius:11px;padding:12px 13px;margin-bottom:9px;
+  box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.item .tq{font-size:15px;font-weight:500;word-break:break-word}
+.item .ta{font-size:14px;color:#0f5132;margin-top:6px;word-break:break-word}
+.item .meta{font-size:11.5px;color:#98a1b0;margin-top:6px}
+h2.sec{font-size:15px;color:#4b5563;margin:18px 0 9px;font-weight:600}
+.bars{display:flex;align-items:flex-end;gap:5px;height:80px;padding:8px 0}
+.bars div{flex:1;background:#c9d6ef;border-radius:3px 3px 0 0;min-height:2px}
+.bars div.today{background:#1f3d7a}
+.lbls{display:flex;gap:5px;font-size:9.5px;color:#a8b0bd}
+.lbls span{flex:1;text-align:center}
+.rank{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #f0f2f6;
+  font-size:14px}
+.rank:last-child{border-bottom:0}
+.rank .n{color:#b42318;font-size:12.5px;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#1c1f26;color:#fff;
+  padding:10px 18px;border-radius:22px;font-size:14px;opacity:0;transition:opacity .25s;z-index:50;pointer-events:none}
+.toast.on{opacity:.95}
+.tip{font-size:13px;color:#6b7280;background:#fff;border-radius:10px;padding:11px 13px;margin-bottom:12px;
+  border-left:3px solid #1f3d7a}
+code{background:#eef1f6;padding:1px 5px;border-radius:4px;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>四级六句本</h1>
+  <div class="sub" id="hdrSub">加载中…</div>
+</header>
+
+<main>
+  <section class="view on" id="v-review"><div id="revBody"></div></section>
+
+  <section class="view" id="v-bank">
+    <input type="search" id="search" placeholder="搜索题目或答案…">
+    <div class="chips" style="margin-top:12px" id="typeChips"></div>
+    <div id="bankBody"></div>
+  </section>
+
+  <section class="view" id="v-log">
+    <div class="stat">
+      <div><b id="sStreak">0</b><span>连续天数</span></div>
+      <div><b id="sTotal">0</b><span>卡片总数</span></div>
+      <div><b id="sDone">0</b><span>已熟悉</span></div>
+    </div>
+    <h2 class="sec">最近 14 天</h2>
+    <div class="card">
+      <div class="bars" id="bars"></div>
+      <div class="lbls" id="lbls"></div>
+    </div>
+    <h2 class="sec">错得最多的句子</h2>
+    <div class="card" id="rankBody"></div>
+    <h2 class="sec">导入 / 备份</h2>
+    <div class="card">
+      <div class="row">
+        <button class="btn-ghost" onclick="exportJSON()">导出备份</button>
+        <button class="btn-ghost" onclick="copyJSON()">复制备份</button>
+      </div>
+      <div class="tip" style="margin:12px 0 0">备份数据长这样，存到微信收藏里，换手机时粘回来就能恢复。</div>
+      <textarea id="backupBox" style="margin-top:10px;min-height:120px" readonly></textarea>
+    </div>
+  </section>
+
+  <section class="view" id="v-import">
+    <div class="tip">
+      <b>每行一句</b>，用竖线 <code>|</code> 分隔：<br>
+      <code>类型|题目|答案|备注</code><br>
+      类型填：翻译 / 扩句 / 改错 / 单词。备注可省略。
+    </div>
+    <textarea id="importBox" placeholder="翻译|中国有五千多年的历史。|China has a history of more than five thousand years.|五千年=five thousand"></textarea>
+    <div class="row"><button class="btn-main" onclick="doImport()">导入这些句子</button></div>
+    <div class="row"><button class="btn-ghost" onclick="fillSample()">填一段示例看看</button></div>
+    <div id="importMsg" style="margin-top:12px;font-size:14px;color:#067647"></div>
+    <h2 class="sec">怎么用</h2>
+    <div class="card" style="font-size:14px;color:#4b5563">
+      1. 电脑上把「每日六句」的内容按上面的格式粘进来。<br>
+      2. 点导入，句子就存进这台手机了，断网也能用。<br>
+      3. 每天打开「复习」，点卡片看答案，记得点绿、不记得点红。<br>
+      4. 记得的句子会隔 1→3→7→15→30→60 天再回来找你。
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button class="on" data-view="review" onclick="switchView('review')"><span class="ic">▣</span>复习</button>
+  <button data-view="bank" onclick="switchView('bank')"><span class="ic">☰</span>题库</button>
+  <button data-view="log" onclick="switchView('log')"><span class="ic">◔</span>记录</button>
+  <button data-view="import" onclick="switchView('import')"><span class="ic">＋</span>导入</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+var KEY = "cet4-six-v1";
+var LEVELS = [1, 3, 7, 15, 30, 60];
+var TYPES = ["翻译", "扩句", "改错", "单词"];
+
+var SEED = [
+  ["翻译", "中国有五千多年的历史。", "China has a history of more than five thousand years.", "五千=five thousand；China 是单数 → has"],
+  ["翻译", "现在越来越多的人喜欢中国茶。", "Nowadays, more and more people like Chinese tea.", "Chinese 永远大写"],
+  ["扩句", "Students use phones in class.", "Many college students use their phones in class every day, so they cannot focus on the teacher.", "加时间 every day + 结果 so…"],
+  ["扩句", "Exercise is good for us.", "We should do exercise for one hour every day, because it is good for our health.", "加时长 + because 原因"],
+  ["改错", "She have two English book.", "She has two English books.", "三单 has；two 后面名词复数"],
+  ["改错", "I every day play basketball with my friend.", "I play basketball with my friend every day.", "时间状语放句末"],
+  ["翻译", "中国是一个有悠久历史的国家。", "China is a country with a long history.", "用 with 短语挂「有悠久历史的」"],
+  ["翻译", "她每天坐公交车上学。", "She goes to school by bus every day.", "三单 goes；by bus 不加冠词"],
+  ["扩句", "Reading is important.", "Reading is important for us, because it can open our eyes and help us think.", "加对象 for us + 原因"],
+  ["扩句", "Music makes me happy.", "Music makes me happy every day, and it can also help me relax after class.", "make sb + 形容词；加 and 分句"],
+  ["改错", "Because it was raining, so we stayed at home.", "It was raining, so we stayed at home.", "because 和 so 只能用一个"],
+  ["改错", "He have a lot of friend.", "He has a lot of friends.", "三单 has；a lot of 后复数"],
+  ["单词", "历史", "history", ""],
+  ["单词", "千", "thousand", "五千 = five thousand，thousand 不加 s"],
+  ["单词", "国家", "country", ""],
+  ["单词", "重要的", "important", ""],
+  ["单词", "音乐", "music", ""],
+  ["单词", "快乐的", "happy", ""],
+  ["单词", "放松", "relax", ""],
+  ["单词", "因为", "because", "不能和 so 连用"],
+  ["单词", "下雨", "rain", ""],
+  ["单词", "公交车", "bus", ""]
+];
+
+function ymd(d) {
+  d = d || new Date();
+  var p = function (n) { return (n < 10 ? "0" : "") + n; };
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+}
+function addDays(n) {
+  var d = new Date();
+  d.setDate(d.getDate() + n);
+  return ymd(d);
+}
+function uid() {
+  return "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+
+function seedCards() {
+  var out = [];
+  for (var i = 0; i < SEED.length; i++) {
+    var s = SEED[i];
+    out.push({
+      id: uid() + i, type: s[0], q: s[1], a: s[2], note: s[3] || "",
+      created: ymd(), due: ymd(), step: 0, reps: 0, lapses: 0, seen: 0
+    });
+  }
+  return out;
+}
+
+var state = null;
+
+function load() {
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) {
+      var o = JSON.parse(raw);
+      if (o && o.cards && o.cards.length) { state = o; return; }
+    }
+  } catch (e) {}
+  state = { cards: seedCards(), logs: {} };
+  save();
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+var queue = [];
+var current = null;
+var revealed = false;
+var sessionSize = 0;
+var sessionDone = 0;
+
+function buildQueue() {
+  var t = ymd();
+  var due = state.cards.filter(function (c) { return c.due <= t; });
+  due.sort(function (a, b) {
+    if (a.due !== b.due) return a.due < b.due ? -1 : 1;
+    return (a.step || 0) - (b.step || 0);
+  });
+  queue = due.map(function (c) { return c.id; });
+  sessionSize = queue.length;
+  sessionDone = 0;
+  revealed = false;
+  current = null;
+  nextCard(true);
+}
+
+function cardById(id) {
+  for (var i = 0; i < state.cards.length; i++) if (state.cards[i].id === id) return state.cards[i];
+  return null;
+}
+
+function nextCard(first) {
+  if (!first) sessionDone++;
+  current = queue.length ? cardById(queue.shift()) : null;
+  revealed = false;
+  renderReview();
+}
+
+function grade(good) {
+  if (!current) return;
+  var t = ymd();
+  var log = state.logs[t] || (state.logs[t] = { total: 0, correct: 0 });
+  log.total++;
+  current.seen = (current.seen || 0) + 1;
+  if (good) {
+    log.correct++;
+    current.reps = (current.reps || 0) + 1;
+    var idx = Math.min(current.reps - 1, LEVELS.length - 1);
+    current.step = idx + 1;
+    current.due = addDays(LEVELS[idx]);
+  } else {
+    current.reps = 0;
+    current.step = 0;
+    current.due = addDays(1);
+    current.lapses = (current.lapses || 0) + 1;
+    queue.push(current.id);
+  }
+  save();
+  nextCard(false);
+  updateHeader();
+}
+
+function renderReview() {
+  var box = document.getElementById("revBody");
+  if (!current) {
+    var tomorrow = state.cards.filter(function (c) { return c.due === addDays(1); }).length;
+    box.innerHTML =
+      '<div class="card" style="text-align:center;padding:34px 18px">' +
+      '<div style="font-size:44px;line-height:1">✓</div>' +
+      '<div style="font-size:18px;font-weight:600;margin-top:10px">今天的卡片背完了</div>' +
+      '<div style="color:#6b7280;font-size:14px;margin-top:6px">复习 ' + sessionDone + ' 张　明天到期 ' + tomorrow + ' 张</div>' +
+      '</div>';
+    return;
+  }
+  var total = sessionSize + sessionDone;
+  var pct = total ? Math.round(sessionDone / total * 100) : 0;
+  var qClass = current.type === "单词" || /[\u4e00-\u9fa5]/.test(current.q) ? "q cn" : "q";
+  var html =
+    '<div class="progress"><i style="width:' + pct + '%"></i></div>' +
+    '<div class="card">' +
+    '<span class="badge">' + current.type + '</span>' +
+    '<div class="' + qClass + '">' + esc(current.q) + "</div>";
+  if (revealed) {
+    html += '<div class="a">' + esc(current.a) + "</div>";
+    if (current.note) html += '<div class="note">' + esc(current.note) + "</div>";
+    html += '<div class="row">' +
+      '<button class="btn-bad" onclick="grade(false)">再背一次</button>' +
+      '<button class="btn-good" onclick="grade(true)">记得</button></div>';
+  } else {
+    html += '<div class="row"><button class="btn-main" onclick="reveal()">看答案</button></div>';
+  }
+  html += "</div>" +
+    '<div style="text-align:center;color:#98a1b0;font-size:13px">第 ' + (sessionDone + 1) + " / " + total + " 张</div>";
+  box.innerHTML = html;
+}
+
+function reveal() { revealed = true; renderReview(); }
+
+var bankFilter = "全部";
+var bankKw = "";
+
+function renderChips() {
+  var box = document.getElementById("typeChips");
+  var list = ["全部"].concat(TYPES);
+  var html = "";
+  for (var i = 0; i < list.length; i++) {
+    html += '<button class="chip' + (list[i] === bankFilter ? " on" : "") +
+      '" onclick="setFilter(\'' + list[i] + '\')">' + list[i] + "</button>";
+  }
+  box.innerHTML = html;
+}
+function setFilter(t) { bankFilter = t; renderChips(); renderBank(); }
+
+function renderBank() {
+  var kw = bankKw.trim().toLowerCase();
+  var rows = state.cards.filter(function (c) {
+    if (bankFilter !== "全部" && c.type !== bankFilter) return false;
+    if (!kw) return true;
+    return (c.q + " " + c.a + " " + (c.note || "")).toLowerCase().indexOf(kw) >= 0;
+  });
+  var html = "";
+  if (!rows.length) html = '<div class="hint">没有匹配的句子</div>';
+  for (var i = 0; i < rows.length; i++) {
+    var c = rows[i];
+    var dueTxt = c.due > ymd() ? ("下次 " + c.due) : "待复习";
+    html += '<div class="item">' +
+      '<div class="tq">' + esc(c.q) + "</div>" +
+      '<div class="ta">' + esc(c.a) + "</div>" +
+      (c.note ? '<div class="meta">' + esc(c.note) + "</div>" : "") +
+      '<div class="meta">' + c.type + " · " + dueTxt + " · 错 " + (c.lapses || 0) + " 次</div>" +
+      "</div>";
+  }
+  document.getElementById("bankBody").innerHTML = html;
+}
+
+function streak() {
+  var n = 0, i = 0;
+  var has = function (d) { var l = state.logs[d]; return l && l.total > 0; };
+  if (!has(ymd())) i = 1;
+  for (; i < 400; i++) {
+    var d = new Date();
+    d.setDate(d.getDate() - i);
+    if (has(ymd(d))) n++;
+    else break;
+  }
+  return n;
+}
+
+function renderLog() {
+  document.getElementById("sStreak").textContent = streak();
+  document.getElementById("sTotal").textContent = state.cards.length;
+  document.getElementById("sDone").textContent =
+    state.cards.filter(function (c) { return (c.step || 0) >= 3; }).length;
+
+  var bars = "", max = 1, vals = [];
+  for (var i = 13; i >= 0; i--) {
+    var d = new Date();
+    d.setDate(d.getDate() - i);
+    var l = state.logs[ymd(d)];
+    var v = l ? l.total : 0;
+    vals.push({ d: ymd(d), v: v, today: i === 0 });
+    if (v > max) max = v;
+  }
+  for (var j = 0; j < vals.length; j++) {
+    var h = Math.max(2, Math.round(vals[j].v / max * 72));
+    bars += '<div class="' + (vals[j].today ? "today" : "") + '" style="height:' + h + 'px"></div>';
+  }
+  document.getElementById("bars").innerHTML = bars;
+  document.getElementById("lbls").innerHTML = vals.map(function (x) { return "<span>" + x.d.slice(8) + "</span>"; }).join("");
+
+  var top = state.cards.filter(function (c) { return (c.lapses || 0) > 0; })
+    .sort(function (a, b) { return b.lapses - a.lapses; }).slice(0, 8);
+  var rh = "";
+  if (!top.length) rh = '<div style="color:#98a1b0;font-size:14px;padding:6px 0">还没有错题，继续保持</div>';
+  for (var k = 0; k < top.length; k++) {
+    rh += '<div class="rank"><span>' + esc(top[k].q) + '</span><span class="n">错 ' + top[k].lapses + " 次</span></div>";
+  }
+  document.getElementById("rankBody").innerHTML = rh;
+}
+
+function doImport() {
+  var raw = document.getElementById("importBox").value || "";
+  var lines = raw.split(/\r?\n/);
+  var added = 0, skipped = 0;
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i].trim();
+    if (!line) continue;
+    var parts = line.split("|");
+    if (parts.length < 3) { skipped++; continue; }
+    var type = parts[0].trim() || "翻译";
+    var q = parts[1].trim();
+    var a = parts[2].trim();
+    var note = (parts[3] || "").trim();
+    if (!q || !a) { skipped++; continue; }
+    var dup = state.cards.some(function (c) { return c.q === q && c.a === a; });
+    if (dup) { skipped++; continue; }
+    state.cards.push({
+      id: uid() + i, type: type, q: q, a: a, note: note,
+      created: ymd(), due: ymd(), step: 0, reps: 0, lapses: 0, seen: 0
+    });
+    added++;
+  }
+  save();
+  buildQueue(); renderBank(); renderLog(); renderChips();
+  document.getElementById("importMsg").textContent =
+    "导入 " + added + " 句" + (skipped ? ("，跳过 " + skipped + " 行（重复或格式不对）") : "") + "。";
+  toast("导入 " + added + " 句");
+}
+
+function fillSample() {
+  document.getElementById("importBox").value =
+    "翻译|我家离学校很近。|My home is close to the school.|close to\n" +
+    "扩句|I like reading.|I like reading very much, because it can open my eyes.|加程度 + because\n" +
+    "单词|环境|environment|";
+}
+
+function exportJSON() {
+  document.getElementById("backupBox").value = JSON.stringify(state);
+  toast("已生成备份，可长按复制");
+}
+
+function copyJSON() {
+  var s = JSON.stringify(state);
+  var box = document.getElementById("backupBox");
+  box.value = s;
+  box.select();
+  try {
+    document.execCommand("copy");
+    toast("已复制到剪贴板");
+  } catch (e) {
+    toast("长按文本框手动复制");
+  }
+}
+
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function switchView(name) {
+  var views = { review: "v-review", bank: "v-bank", log: "v-log", import: "v-import" };
+  var keys = Object.keys(views);
+  for (var i = 0; i < keys.length; i++) {
+    document.getElementById(views[keys[i]]).classList.toggle("on", keys[i] === name);
+  }
+  var btns = document.querySelectorAll("nav button");
+  for (var j = 0; j < btns.length; j++) {
+    btns[j].classList.toggle("on", btns[j].getAttribute("data-view") === name);
+  }
+  if (name === "bank") { renderChips(); renderBank(); }
+  if (name === "log") renderLog();
+  window.scrollTo(0, 0);
+}
+
+function updateHeader() {
+  var t = ymd();
+  var due = state.cards.filter(function (c) { return c.due <= t; }).length;
+  var l = state.logs[t];
+  document.getElementById("hdrSub").textContent =
+    "今天已背 " + (l ? l.total : 0) + " 张 · 待复习 " + due + " 张 · 连续 " + streak() + " 天";
+}
+
+var toastTimer = null;
+function toast(msg) {
+  var el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("on");
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.classList.remove("on"); }, 1600);
+}
+
+document.getElementById("search").addEventListener("input", function () {
+  bankKw = this.value;
+  renderBank();
+});
+
+load();
+buildQueue();
+renderChips();
+renderBank();
+renderLog();
+updateHeader();
+</script>
+<script>
+if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
