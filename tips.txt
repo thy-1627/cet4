@@ -1,0 +1,41 @@
+# 四级六句本 · 方法卡
+# 格式：组名|内容　　以 # 开头的行为注释
+# 更新日期：2026-12-13
+
+基础零件|一个简单句只能有一个谓语动词，be 和 have 不能并排放
+基础零件|汉语常省略动词，英语的判断句必须有 be：The tickets are available.
+基础零件|五种简单句：主谓、主谓宾、主系表、主谓双宾、主谓宾补
+基础零件|主语是 he / she / it / 单数名词时，一般现在时动词加 s（have→has、go→goes、do→does）
+基础零件|be 动词和形容词之间不能塞东西：不能说 is our life very important
+语序|顺序：谁 + 做什么 + 什么 + 和谁/方式 + 在哪 + 什么时候
+语序|时间状语（every day、yesterday）永远放句末，别塞在主语和动词之间
+语序|汉语是「主+状+谓+宾」，英语是「主+谓+宾+状」——这是你最高频的错
+语序|不要「换两个成分」，要把一个成分整体搬走（with my friend 是一个整体）
+时态|看到 yesterday / last / ago / in 2025，动词就用过去式
+时态|不规则动词必背：buy→bought、go→went、have→had、see→saw、eat→ate、make→made、take→took、give→gave
+冠词|a / an 看读音不看字母：an hour、an English book、a university、a useful book
+冠词|单数可数名词前面必须有 a / an / the，不能光秃秃站着
+冠词|泛指用 a/an 或复数；特指（双方都知道、前文提过）才用 the
+连接|because 和 so 只能出现一个，中文「因为…所以」不能直译成英语
+连接|although 和 but 同理，也只能留一个
+扩句|配方一：原句 + 时间 + for 谁 + because 原因 = 15 词以上
+扩句|例：Reading is important → Reading is important for us, because it can open our eyes.
+扩句|配方二：原句 + 时间 + and + 第二个结果
+扩句|例：Music makes me happy → Music makes me happy every day, and it can help me relax.
+扩句|每次只挂一个零件，零件只有三样：时间、给谁、because
+写作|第一段：Nowadays, ______ has become a common phenomenon on campus.
+写作|第一段：More and more college students are ______.
+写作|第一段：This trend has attracted much attention from both teachers and students.
+写作|第二段：There are two main reasons for this.
+写作|第二段：First, ______. Second, ______. As a result, ______.
+写作|第三段：In my opinion, we should ______.
+写作|第三段：If we ______, we will ______.
+写作|第三段：Therefore, it is necessary for us to ______.
+写作|词数：10 句 × 12 词 ≈ 120 词，少于 120 词直接掉档
+写作|考场：写作 30 分钟，9:30 收答题卡 1，写不完就没了
+老毛病|go 忘了变 goes → 主语是 She / He / It，动词先加 s，再想别的
+老毛病|by bus 塞在主语和动词中间 → 它属于「方式」，放句末
+老毛病|a lot of 当成 a + lot → 它是固定短语「很多」，永远不冲突
+老毛病|increase / decrease 反向 → in- 向上，de- 向下
+老毛病|形近词抓错：advantage/adventure、prevent/protect、available/valuable → 必须成对背
+老毛病|把中文直接塞进句子 → 不会的词用同义词绕过去，别留中文

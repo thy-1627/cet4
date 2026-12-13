@@ -1,5 +1,5 @@
-const CACHE = "cet4-six-v2";
-const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./cards.txt"];
+const CACHE = "cet4-six-v3";
+const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./cards.txt", "./tips.txt"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).catch(() => {}));
@@ -17,19 +17,20 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
   const url = new URL(e.request.url);
-  const isCards = url.pathname.endsWith("/cards.txt");
-  const cardsKey = new URL("cards.txt", self.location.href).href;
+  const name = url.pathname.split("/").pop();
+  const isData = name === "cards.txt" || name === "tips.txt";
 
-  // 题库文件：网络优先，保证每次同步都拿到最新；离线时退回缓存
-  if (isCards) {
+  // 数据文件（题库 / 方法卡）：网络优先，保证同步拿到最新；离线退回缓存
+  if (isData) {
+    const key = new URL(name, self.location.href).href;
     e.respondWith(
       fetch(e.request)
         .then((res) => {
           const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(cardsKey, copy)).catch(() => {});
+          caches.open(CACHE).then((c) => c.put(key, copy)).catch(() => {});
           return res;
         })
-        .catch(() => caches.match(cardsKey))
+        .catch(() => caches.match(key))
     );
     return;
   }

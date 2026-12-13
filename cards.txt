@@ -1,6 +1,6 @@
 # 四级六句本 · 云端题库
 # 格式：类型|题目|答案|备注　　以 # 开头的行会被忽略
-# 更新日期：2026-12-12　共 22 句（Day 1 + Day 2 + 会写词 10 个）
+# 更新日期：2026-12-13　共 32 条（Day 1–3）
 
 翻译|中国有五千多年的历史。|China has a history of more than five thousand years.|五千=five thousand；China 是单数 → has
 翻译|现在越来越多的人喜欢中国茶。|Nowadays, more and more people like Chinese tea.|Chinese 永远大写
@@ -24,3 +24,13 @@
 单词|因为|because|不能和 so 连用
 单词|下雨|rain|
 单词|公交车|bus|
+翻译|她每天都读英语书。|She reads English books every day.|三单 reads；every day 放句末
+翻译|我有很多朋友。|I have a lot of friends.|a lot of 是固定短语「很多」；friends 要复数
+扩句|Water is important.|Water is very important for us, because we cannot live without it.|加 for us + because
+扩句|Sports are good for us.|Sports are good for our body, and they can make us happy every day.|加 and 分句
+改错|He go to school by bus.|He goes to school by bus.|三单 goes
+改错|Because he was ill, so he didn't come.|He was ill, so he didn't come.|because 和 so 只能用一个
+单词|英语|English|永远大写
+单词|朋友|friend|复数 friends
+单词|运动|sports|
+单词|身体|body|

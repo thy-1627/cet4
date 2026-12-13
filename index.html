@@ -69,6 +69,9 @@ h2.sec{font-size:15px;color:#4b5563;margin:18px 0 9px;font-weight:600}
 .bars div.today{background:#1f3d7a}
 .lbls{display:flex;gap:5px;font-size:9.5px;color:#a8b0bd}
 .lbls span{flex:1;text-align:center}
+.tipline{padding:8px 0;border-bottom:1px solid #f2f4f8;font-size:14.5px;line-height:1.6;word-break:break-word}
+.tipline:last-child{border-bottom:0;padding-bottom:0}
+.tipline b{color:#1f3d7a}
 .rank{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #f0f2f6;
   font-size:14px}
 .rank:last-child{border-bottom:0}
@@ -94,6 +97,13 @@ code{background:#eef1f6;padding:1px 5px;border-radius:4px;font-size:13px}
     <input type="search" id="search" placeholder="搜索题目或答案…">
     <div class="chips" style="margin-top:12px" id="typeChips"></div>
     <div id="bankBody"></div>
+  </section>
+
+  <section class="view" id="v-tips">
+    <div class="tip">公式、规则、你的老毛病，都在这儿。断网也能看。</div>
+    <div class="row"><button class="btn-ghost" onclick="syncTips(false)">☁ 更新方法卡</button></div>
+    <div id="tipsMsg" style="margin:10px 0 0;font-size:13.5px;color:#6b7280"></div>
+    <div id="tipsBody"></div>
   </section>
 
   <section class="view" id="v-log">
@@ -150,6 +160,7 @@ code{background:#eef1f6;padding:1px 5px;border-radius:4px;font-size:13px}
 <nav>
   <button class="on" data-view="review" onclick="switchView('review')"><span class="ic">▣</span>复习</button>
   <button data-view="bank" onclick="switchView('bank')"><span class="ic">☰</span>题库</button>
+  <button data-view="tips" onclick="switchView('tips')"><span class="ic">◈</span>方法</button>
   <button data-view="log" onclick="switchView('log')"><span class="ic">◔</span>记录</button>
   <button data-view="import" onclick="switchView('import')"><span class="ic">＋</span>导入</button>
 </nav>
@@ -509,6 +520,74 @@ function syncNow(silent) {
     });
 }
 
+/* ============ 方法卡 ============ */
+var TIPS_URL = "tips.txt";
+
+function parseTips(raw) {
+  var lines = String(raw).split(/\r?\n/);
+  var out = [];
+  for (var i = 0; i < lines.length; i++) {
+    var line = String(lines[i]).replace(/^\uFEFF/, "").trim();
+    if (!line || line.charAt(0) === "#") continue;
+    var idx = line.indexOf("|");
+    if (idx < 0) continue;
+    var g = line.slice(0, idx).trim();
+    var c = line.slice(idx + 1).trim();
+    if (!g || !c) continue;
+    out.push({ g: g, c: c });
+  }
+  return out;
+}
+
+function renderTips() {
+  var el = document.getElementById("tipsBody");
+  if (!el) return;
+  var tips = state.tips || [];
+  if (!tips.length) {
+    el.innerHTML = '<div class="hint">还没有方法卡，点上面的「更新方法卡」</div>';
+    return;
+  }
+  var groups = [], map = {};
+  for (var i = 0; i < tips.length; i++) {
+    var g = tips[i].g;
+    if (!map[g]) { map[g] = []; groups.push(g); }
+    map[g].push(tips[i].c);
+  }
+  var html = "";
+  for (var j = 0; j < groups.length; j++) {
+    html += '<h2 class="sec">' + esc(groups[j]) + '</h2><div class="card">';
+    for (var k = 0; k < map[groups[j]].length; k++) {
+      html += '<div class="tipline">' + esc(map[groups[j]][k]) + "</div>";
+    }
+    html += "</div>";
+  }
+  el.innerHTML = html;
+}
+
+function syncTips(silent) {
+  var el = document.getElementById("tipsMsg");
+  if (el && !silent) el.textContent = "正在拉取…";
+  if (typeof fetch !== "function") return;
+  fetch(TIPS_URL + "?v=" + Date.now(), { cache: "no-store" })
+    .then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.text();
+    })
+    .then(function (txt) {
+      var parsed = parseTips(txt);
+      if (parsed.length) {
+        state.tips = parsed;
+        save();
+        renderTips();
+      }
+      if (el) el.textContent = "方法卡 " + parsed.length + " 条";
+    })
+    .catch(function (e) {
+      if (el) el.textContent = "拉取失败（可能离线），沿用本地缓存。"
+        + (e && e.message ? "（" + e.message + "）" : "");
+    });
+}
+
 function fillSample() {
   document.getElementById("importBox").value =
     "翻译|我家离学校很近。|My home is close to the school.|close to\n" +
@@ -540,7 +619,7 @@ function esc(s) {
 }
 
 function switchView(name) {
-  var views = { review: "v-review", bank: "v-bank", log: "v-log", import: "v-import" };
+  var views = { review: "v-review", bank: "v-bank", tips: "v-tips", log: "v-log", import: "v-import" };
   var keys = Object.keys(views);
   for (var i = 0; i < keys.length; i++) {
     document.getElementById(views[keys[i]]).classList.toggle("on", keys[i] === name);
@@ -550,6 +629,7 @@ function switchView(name) {
     btns[j].classList.toggle("on", btns[j].getAttribute("data-view") === name);
   }
   if (name === "bank") { renderChips(); renderBank(); }
+  if (name === "tips") renderTips();
   if (name === "log") renderLog();
   window.scrollTo(0, 0);
 }
@@ -584,6 +664,8 @@ renderLog();
 updateHeader();
 renderSyncInfo();
 syncNow(true);
+renderTips();
+syncTips(true);
 </script>
 <script>
 if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
