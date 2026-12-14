@@ -1,4 +1,4 @@
-const CACHE = "cet4-six-v3";
+const CACHE = "cet4-six-v4";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./cards.txt", "./tips.txt"];
 
 self.addEventListener("install", (e) => {

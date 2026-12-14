@@ -72,6 +72,21 @@ h2.sec{font-size:15px;color:#4b5563;margin:18px 0 9px;font-weight:600}
 .tipline{padding:8px 0;border-bottom:1px solid #f2f4f8;font-size:14.5px;line-height:1.6;word-break:break-word}
 .tipline:last-child{border-bottom:0;padding-bottom:0}
 .tipline b{color:#1f3d7a}
+.ans{width:100%;border:1.5px solid #c9d3e4;border-radius:10px;padding:11px 12px;font-size:16px;
+  font-family:inherit;line-height:1.5;resize:vertical;margin-top:12px;background:#fbfcfe}
+.ans:focus{outline:none;border-color:#1f3d7a;background:#fff}
+.diffbox{margin-top:12px;font-size:16px;line-height:1.9;word-break:break-word}
+.dl{font-size:12px;color:#98a1b0;margin-bottom:2px}
+.tok{display:inline-block;padding:0 3px;border-radius:4px;margin:1px 0}
+.tok-ok{color:#0f5132}
+.tok-bad{color:#b42318;background:#fdecec;text-decoration:underline wavy #b42318}
+.tok-miss{color:#fff;background:#e5484d}
+.zh{margin-top:10px;font-size:14.5px;color:#4b5563}
+.score{margin-top:8px;font-size:13px;color:#1f3d7a}
+.wtag{display:inline-block;background:#fdecec;color:#b42318;border-radius:14px;padding:2px 9px;
+  font-size:13px;margin:3px 4px 3px 0}
+.wtag em{font-style:normal;opacity:.6;margin-left:4px;font-size:11px}
+.badwrap{margin-top:10px}
 .rank{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #f0f2f6;
   font-size:14px}
 .rank:last-child{border-bottom:0}
@@ -119,6 +134,8 @@ code{background:#eef1f6;padding:1px 5px;border-radius:4px;font-size:13px}
     </div>
     <h2 class="sec">错得最多的句子</h2>
     <div class="card" id="rankBody"></div>
+    <h2 class="sec">错词榜（你写不出来的词）</h2>
+    <div class="card" id="badBody"></div>
     <h2 class="sec">导入 / 备份</h2>
     <div class="card">
       <div class="row">
@@ -140,8 +157,8 @@ code{background:#eef1f6;padding:1px 5px;border-radius:4px;font-size:13px}
     <h2 class="sec">手动粘贴</h2>
     <div class="tip">
       <b>每行一句</b>，用竖线 <code>|</code> 分隔：<br>
-      <code>类型|题目|答案|备注</code><br>
-      类型填：翻译 / 扩句 / 改错 / 单词。备注可省略。
+      <code>类型|题目|答案|语法备注|中文翻译</code><br>
+      类型填：翻译 / 扩句 / 改错 / 单词。后两项可省；扩句、改错建议填中文。
     </div>
     <textarea id="importBox" placeholder="翻译|中国有五千多年的历史。|China has a history of more than five thousand years.|五千年=five thousand"></textarea>
     <div class="row"><button class="btn-main" onclick="doImport()">导入这些句子</button></div>
@@ -245,6 +262,7 @@ function save() {
 var queue = [];
 var current = null;
 var revealed = false;
+var typedText = "";
 var sessionSize = 0;
 var sessionDone = 0;
 
@@ -272,6 +290,7 @@ function nextCard(first) {
   if (!first) sessionDone++;
   current = queue.length ? cardById(queue.shift()) : null;
   revealed = false;
+  typedText = "";
   renderReview();
 }
 
@@ -299,6 +318,129 @@ function grade(good) {
   updateHeader();
 }
 
+function tokenize(str) {
+  return String(str).toLowerCase()
+    .replace(/[.,!?;:"“”‘’()\[\]{}—–\-]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .split(" ")
+    .filter(function (x) { return x.length > 0; });
+}
+
+function lcsPairs(a, b) {
+  var m = a.length, n = b.length, i, j;
+  var dp = [];
+  for (i = 0; i <= m; i++) {
+    var row = [];
+    for (j = 0; j <= n; j++) row.push(0);
+    dp.push(row);
+  }
+  for (i = m - 1; i >= 0; i--) {
+    for (j = n - 1; j >= 0; j--) {
+      dp[i][j] = (a[i] === b[j]) ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    }
+  }
+  var pairs = [];
+  i = 0; j = 0;
+  while (i < m && j < n) {
+    if (a[i] === b[j]) { pairs.push([i, j]); i++; j++; }
+    else if (dp[i + 1][j] >= dp[i][j + 1]) i++;
+    else j++;
+  }
+  return pairs;
+}
+
+function diffParts(typed, ans) {
+  var a = tokenize(typed), b = tokenize(ans);
+  var pairs = lcsPairs(a, b);
+  var am = [], bm = [], k;
+  for (k = 0; k < a.length; k++) am.push("extra");
+  for (k = 0; k < b.length; k++) bm.push("miss");
+  for (k = 0; k < pairs.length; k++) { am[pairs[k][0]] = "ok"; bm[pairs[k][1]] = "ok"; }
+  return { a: a, b: b, am: am, bm: bm, matches: pairs.length };
+}
+
+function tokensHtml(tokens, marks, plain) {
+  var s = "";
+  for (var i = 0; i < tokens.length; i++) {
+    var cls = plain ? "tok-ok" : (marks[i] === "ok" ? "tok-ok" : (marks[i] === "extra" ? "tok-bad" : "tok-miss"));
+    s += '<span class="tok ' + cls + '">' + esc(tokens[i]) + "</span> ";
+  }
+  return s;
+}
+
+function renderResult() {
+  var d = diffParts(typedText, current.a);
+  var html = "";
+  if (typedText.trim()) {
+    html += '<div class="diffbox"><div class="dl">你写的（红字＝错 / 漏）</div>' + tokensHtml(d.a, d.am, false) + "</div>";
+    html += '<div class="diffbox"><div class="dl">正确答案</div>' + tokensHtml(d.b, d.bm, false) + "</div>";
+    html += '<div class="score">写对 ' + d.matches + " / " + d.b.length + " 个词" +
+      (d.matches === d.b.length && d.a.length === d.b.length ? "　全部正确" : "") + "</div>";
+  } else {
+    html += '<div class="diffbox"><div class="dl">正确答案（你没写，先看一遍）</div>' + tokensHtml(d.b, d.bm, true) + "</div>";
+  }
+  if (current.zh) html += '<div class="zh">' + esc(current.zh) + "</div>";
+  if (current.note) html += '<div class="note">' + esc(current.note) + "</div>";
+  var bad = [], s = {};
+  for (var i = 0; i < d.b.length; i++) {
+    if (d.bm[i] !== "miss") continue;
+    var w = d.b[i];
+    if (!w || w.length < 2 || s[w]) continue;
+    s[w] = 1;
+    bad.push(w);
+  }
+  if (bad.length) {
+    html += '<div class="badwrap"><div class="dl">不会写 / 写错（' + bad.length + "）</div>";
+    html += bad.map(function (x) { return '<span class="wtag">' + esc(x) + "</span>"; }).join("");
+    html += "</div>";
+  }
+  return html;
+}
+
+var BADSTOP = { a: 1, an: 1, the: 1, and: 1, or: 1, but: 1, so: 1, to: 1, of: 1, in: 1, on: 1, at: 1,
+  for: 1, with: 1, by: 1, from: 1, as: 1, is: 1, are: 1, was: 1, were: 1, be: 1, been: 1, am: 1,
+  do: 1, does: 1, did: 1, can: 1, could: 1, will: 1, would: 1, should: 1, may: 1, might: 1, must: 1,
+  have: 1, has: 1, had: 1, i: 1, you: 1, he: 1, she: 1, it: 1, we: 1, they: 1, me: 1, him: 1,
+  her: 1, us: 1, them: 1, my: 1, your: 1, his: 1, its: 1, our: 1, their: 1, this: 1, that: 1,
+  these: 1, those: 1, not: 1, no: 1, there: 1, here: 1, if: 1, when: 1, because: 1, than: 1,
+  then: 1, very: 1, some: 1, any: 1, all: 1, one: 1, two: 1, three: 1 };
+
+function recordBadWords(d) {
+  if (!state.badwords) state.badwords = {};
+  var seen = {};
+  for (var i = 0; i < d.b.length; i++) {
+    if (d.bm[i] !== "miss") continue;
+    var w = d.b[i];
+    if (!w || w.length < 2 || seen[w] || BADSTOP[w]) continue;
+    seen[w] = 1;
+    state.badwords[w] = (state.badwords[w] || 0) + 1;
+  }
+  save();
+}
+
+function checkAnswer() {
+  var el = document.getElementById("answerInput");
+  if (!el) return;
+  typedText = el.value || "";
+  if (!typedText.trim()) { toast("先写一句，或者点「看答案」"); return; }
+  recordBadWords(diffParts(typedText, current.a));
+  revealed = true;
+  renderReview();
+}
+
+function showAnswer() {
+  typedText = "";
+  revealed = true;
+  renderReview();
+}
+
+function resetCard() {
+  typedText = "";
+  revealed = false;
+  renderReview();
+}
+
 function renderReview() {
   var box = document.getElementById("revBody");
   if (!current) {
@@ -319,14 +461,16 @@ function renderReview() {
     '<div class="card">' +
     '<span class="badge">' + current.type + '</span>' +
     '<div class="' + qClass + '">' + esc(current.q) + "</div>";
-  if (revealed) {
-    html += '<div class="a">' + esc(current.a) + "</div>";
-    if (current.note) html += '<div class="note">' + esc(current.note) + "</div>";
-    html += '<div class="row">' +
-      '<button class="btn-bad" onclick="grade(false)">再背一次</button>' +
-      '<button class="btn-good" onclick="grade(true)">记得</button></div>';
+  if (!revealed) {
+    html += '<textarea id="answerInput" class="ans" rows="3" placeholder="先自己写出来，再点检查…"></textarea>';
+    html += '<div class="row"><button class="btn-main" onclick="checkAnswer()">检查</button></div>';
+    html += '<div class="row"><button class="btn-ghost" onclick="showAnswer()">看答案</button></div>';
   } else {
-    html += '<div class="row"><button class="btn-main" onclick="reveal()">看答案</button></div>';
+    html += renderResult();
+    html += '<div class="row"><button class="btn-ghost" onclick="resetCard()">再写一次</button></div>';
+    html += '<div class="row">' +
+      '<button class="btn-bad" onclick="grade(false)">不记得</button>' +
+      '<button class="btn-good" onclick="grade(true)">记得</button></div>';
   }
   html += "</div>" +
     '<div style="text-align:center;color:#98a1b0;font-size:13px">第 ' + (sessionDone + 1) + " / " + total + " 张</div>";
@@ -415,6 +559,18 @@ function renderLog() {
     rh += '<div class="rank"><span>' + esc(top[k].q) + '</span><span class="n">错 ' + top[k].lapses + " 次</span></div>";
   }
   document.getElementById("rankBody").innerHTML = rh;
+
+  var bw = state.badwords || {};
+  var keys = Object.keys(bw).sort(function (a, b) { return bw[b] - bw[a]; }).slice(0, 24);
+  var bh = "";
+  if (!keys.length) {
+    bh = '<div style="color:#98a1b0;font-size:14px;padding:6px 0">还没有错词，去复习页写一写</div>';
+  } else {
+    for (var m = 0; m < keys.length; m++) {
+      bh += '<span class="wtag">' + esc(keys[m]) + "<em>" + bw[keys[m]] + "</em></span>";
+    }
+  }
+  document.getElementById("badBody").innerHTML = bh;
 }
 
 function doImport() {
@@ -430,11 +586,12 @@ function doImport() {
     var q = parts[1].trim();
     var a = parts[2].trim();
     var note = (parts[3] || "").trim();
+    var zh = (parts[4] || "").trim();
     if (!q || !a) { skipped++; continue; }
     var dup = state.cards.some(function (c) { return c.q === q && c.a === a; });
     if (dup) { skipped++; continue; }
     state.cards.push({
-      id: uid() + i, type: type, q: q, a: a, note: note,
+      id: uid() + i, type: type, q: q, a: a, note: note, zh: zh,
       created: ymd(), due: ymd(), step: 0, reps: 0, lapses: 0, seen: 0
     });
     added++;
@@ -469,27 +626,32 @@ function parseCardsText(raw) {
     var q = parts[1].trim();
     var a = parts[2].trim();
     var note = (parts[3] || "").trim();
+    var zh = (parts[4] || "").trim();
     if (!q || !a) { skipped++; continue; }
-    items.push({ type: type, q: q, a: a, note: note });
+    items.push({ type: type, q: q, a: a, note: note, zh: zh });
   }
   return { items: items, skipped: skipped };
 }
 
 function mergeCards(items) {
-  var added = 0;
+  var added = 0, updated = 0;
   for (var i = 0; i < items.length; i++) {
-    var it = items[i], dup = false;
+    var it = items[i], hit = null, dup = false;
     for (var j = 0; j < state.cards.length; j++) {
-      if (state.cards[j].q === it.q && state.cards[j].a === it.a) { dup = true; break; }
+      if (state.cards[j].q === it.q && state.cards[j].a === it.a) { dup = true; hit = state.cards[j]; break; }
     }
-    if (dup) continue;
+    if (dup) {
+      if (it.zh && hit.zh !== it.zh) { hit.zh = it.zh; updated++; }
+      if (it.note && hit.note !== it.note) { hit.note = it.note; updated++; }
+      continue;
+    }
     state.cards.push({
-      id: uid() + "s" + i, type: it.type, q: it.q, a: it.a, note: it.note,
+      id: uid() + "s" + i, type: it.type, q: it.q, a: it.a, note: it.note || "", zh: it.zh || "",
       created: ymd(), due: ymd(), step: 0, reps: 0, lapses: 0, seen: 0
     });
     added++;
   }
-  return added;
+  return { added: added, updated: updated };
 }
 
 function syncNow(silent) {
@@ -506,13 +668,17 @@ function syncNow(silent) {
     })
     .then(function (txt) {
       var parsed = parseCardsText(txt);
-      var added = mergeCards(parsed.items);
+      var res = mergeCards(parsed.items);
+      var added = res.added, updated = res.updated;
       var now = new Date();
       state.lastSync = ymd() + " " + ("0" + now.getHours()).slice(-2) + ":" + ("0" + now.getMinutes()).slice(-2);
       save();
-      if (added) { buildQueue(); renderBank(); renderLog(); renderChips(); }
-      if (el) el.textContent = "同步成功：新增 " + added + " 句，题库共 " + state.cards.length + " 句（" + state.lastSync + "）";
-      if (!silent && added) toast("新增 " + added + " 句");
+      if (added || updated) { buildQueue(); renderBank(); renderLog(); renderChips(); }
+      if (el) el.textContent = "同步成功：新增 " + added + " 句，更新 " + updated +
+        " 条，题库共 " + state.cards.length + " 句（" + state.lastSync + "）";
+      if (!silent && (added || updated)) {
+        toast("新增 " + added + " 句" + (updated ? "，更新 " + updated + " 条" : ""));
+      }
     })
     .catch(function (e) {
       if (el) el.textContent = "拉取失败（可能离线或 cards.txt 还没上传），继续用本地缓存。"
@@ -590,9 +756,9 @@ function syncTips(silent) {
 
 function fillSample() {
   document.getElementById("importBox").value =
-    "翻译|我家离学校很近。|My home is close to the school.|close to\n" +
-    "扩句|I like reading.|I like reading very much, because it can open my eyes.|加程度 + because\n" +
-    "单词|环境|environment|";
+    "翻译|我家离学校很近。|My home is close to the school.|close to|我家离学校很近。\n" +
+    "扩句|I like reading.|I like reading very much, because it can open my eyes.|加程度 + because|我非常喜欢阅读，因为它能开阔眼界。\n" +
+    "单词|环境|environment||";
 }
 
 function exportJSON() {

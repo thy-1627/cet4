@@ -1,36 +1,46 @@
 # 四级六句本 · 云端题库
-# 格式：类型|题目|答案|备注　　以 # 开头的行会被忽略
-# 更新日期：2026-12-13　共 32 条（Day 1–3）
+# 格式：类型|题目|答案|语法备注|中文翻译
+# 更新日期：2026-12-14　共 42 条（Day 1–4）
 
-翻译|中国有五千多年的历史。|China has a history of more than five thousand years.|五千=five thousand；China 是单数 → has
-翻译|现在越来越多的人喜欢中国茶。|Nowadays, more and more people like Chinese tea.|Chinese 永远大写
-扩句|Students use phones in class.|Many college students use their phones in class every day, so they cannot focus on the teacher.|加时间 every day + 结果 so
-扩句|Exercise is good for us.|We should do exercise for one hour every day, because it is good for our health.|加时长 + because 原因
-改错|She have two English book.|She has two English books.|三单 has；two 后面名词复数
-改错|I every day play basketball with my friend.|I play basketball with my friend every day.|时间状语放句末
-翻译|中国是一个有悠久历史的国家。|China is a country with a long history.|用 with 短语挂「有悠久历史的」
-翻译|她每天坐公交车上学。|She goes to school by bus every day.|三单 goes；by bus 不加冠词
-扩句|Reading is important.|Reading is important for us, because it can open our eyes and help us think.|加对象 for us + 原因
-扩句|Music makes me happy.|Music makes me happy every day, and it can also help me relax after class.|make sb + 形容词；加 and 分句
-改错|Because it was raining, so we stayed at home.|It was raining, so we stayed at home.|because 和 so 只能用一个
-改错|He have a lot of friend.|He has a lot of friends.|三单 has；a lot of 后复数
-单词|历史|history|
-单词|千|thousand|五千 five thousand，thousand 不加 s
-单词|国家|country|
-单词|重要的|important|
-单词|音乐|music|
-单词|快乐的|happy|
-单词|放松|relax|
-单词|因为|because|不能和 so 连用
-单词|下雨|rain|
-单词|公交车|bus|
-翻译|她每天都读英语书。|She reads English books every day.|三单 reads；every day 放句末
-翻译|我有很多朋友。|I have a lot of friends.|a lot of 是固定短语「很多」；friends 要复数
-扩句|Water is important.|Water is very important for us, because we cannot live without it.|加 for us + because
-扩句|Sports are good for us.|Sports are good for our body, and they can make us happy every day.|加 and 分句
-改错|He go to school by bus.|He goes to school by bus.|三单 goes
-改错|Because he was ill, so he didn't come.|He was ill, so he didn't come.|because 和 so 只能用一个
-单词|英语|English|永远大写
-单词|朋友|friend|复数 friends
-单词|运动|sports|
-单词|身体|body|
+翻译|中国有五千多年的历史。|China has a history of more than five thousand years.|五千=five thousand；China 是单数 → has|
+翻译|现在越来越多的人喜欢中国茶。|Nowadays, more and more people like Chinese tea.|Chinese 永远大写|
+扩句|Students use phones in class.|Many college students use their phones in class every day, so they cannot focus on the teacher.|加时间 every day + 结果 so|学生上课用手机。
+扩句|Exercise is good for us.|We should do exercise for one hour every day, because it is good for our health.|加时长 + because 原因|运动对我们有好处。
+改错|She have two English book.|She has two English books.|三单 has；two 后面名词复数|她有两本英语书。
+改错|I every day play basketball with my friend.|I play basketball with my friend every day.|时间状语放句末|我每天和朋友打篮球。
+翻译|中国是一个有悠久历史的国家。|China is a country with a long history.|用 with 短语挂「有悠久历史的」|
+翻译|她每天坐公交车上学。|She goes to school by bus every day.|三单 goes；by bus 不加冠词|
+扩句|Reading is important.|Reading is important for us, because it can open our eyes and help us think.|加对象 for us + 原因|阅读很重要。
+扩句|Music makes me happy.|Music makes me happy every day, and it can also help me relax after class.|make sb + 形容词；加 and 分句|音乐让我快乐。
+改错|Because it was raining, so we stayed at home.|It was raining, so we stayed at home.|because 和 so 只能用一个|因为下雨，我们待在家里。
+改错|He have a lot of friend.|He has a lot of friends.|三单 has；a lot of 后复数|他有很多朋友。
+单词|历史|history||
+单词|千|thousand|五千 five thousand，thousand 不加 s|
+单词|国家|country||
+单词|重要的|important||
+单词|音乐|music||
+单词|快乐的|happy||
+单词|放松|relax||
+单词|因为|because|不能和 so 连用|
+单词|下雨|rain||
+单词|公交车|bus||
+翻译|她每天都读英语书。|She reads English books every day.|三单 reads；every day 放句末|
+翻译|我有很多朋友。|I have a lot of friends.|a lot of 是固定短语「很多」；friends 要复数|
+扩句|Water is important.|Water is very important for us, because we cannot live without it.|加 for us + because|水很重要。
+扩句|Sports are good for us.|Sports are good for our body, and they can make us happy every day.|加 and 分句|运动对我们有好处。
+改错|He go to school by bus.|He goes to school by bus.|三单 goes|他坐公交车上学。
+改错|Because he was ill, so he didn't come.|He was ill, so he didn't come.|because 和 so 只能用一个|因为他病了，所以没来。
+单词|英语|English|永远大写|
+单词|朋友|friend|复数 friends|
+单词|运动|sports||
+单词|身体|body||
+翻译|他每天坐公交车去上班。|He goes to work by bus every day.|三单 goes；by bus 放句末|
+翻译|我妹妹喜欢音乐。|My sister likes music.|三单 likes；music 不可数|
+扩句|English is important.|English is very important for us, because it can open our eyes.|加 for us + because|英语很重要。
+扩句|My mother is busy.|My mother is very busy every day, so she has no time to rest.|加 every day + so 结果|我妈妈很忙。
+改错|My father go to work by car.|My father goes to work by car.|三单 goes|我爸爸开车上班。
+改错|She every day reads English books.|She reads English books every day.|时间状语放句末|她每天读英语书。
+单词|姐妹|sister||
+单词|母亲|mother||
+单词|父亲|father||
+单词|忙|busy||
